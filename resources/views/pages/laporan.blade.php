@@ -86,7 +86,7 @@ render(function (View $view) {
                                     <span class="font-mono text-sm">{{ $att->clock_in ? \Carbon\Carbon::parse($att->clock_in)->format('H:i') : '—' }}</span>
                                     @if($att->photo_path)
                                         <button type="button"
-                                                x-on:click="photo = '{{ \Illuminate\Support\Facades\Storage::url($att->photo_path) }}'; photoMeta = '{{ $att->user->name }} · {{ \Carbon\Carbon::parse($att->date)->format('d M Y') }} · {{ $att->clock_in ? \Carbon\Carbon::parse($att->clock_in)->format('H:i') : '—' }}'"
+                                                x-on:click="photo = '{{ \Illuminate\Support\Facades\Storage::disk('public')->url($att->photo_path) }}'; photoMeta = '{{ $att->user->name }} · {{ \Carbon\Carbon::parse($att->date)->format('d M Y') }} · {{ $att->clock_in ? \Carbon\Carbon::parse($att->clock_in)->format('H:i') : '—' }}'"
                                                 class="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
                                             <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M18 8.25h.008v.008H18V8.25Z" />
