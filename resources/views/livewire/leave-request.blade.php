@@ -13,10 +13,10 @@ new class extends Component {
 
     public function with(): array
     {
-        $minDate = $this->type === 'Tahunan' 
-            ? Carbon::now()->addDays(7)->toDateString() 
+        $minDate = $this->type === 'Tahunan'
+            ? Carbon::now()->addDays(7)->toDateString()
             : ''; // Bebas jika sakit
-            
+
         return [
             'minDate' => $minDate,
             'myLeaves' => Leave::where('user_id', auth()->id())->latest()->get(),
@@ -29,7 +29,7 @@ new class extends Component {
         $start = Carbon::parse($startDate);
         $end = Carbon::parse($endDate);
         $days = 0;
-        
+
         // Contoh daftar libur nasional. (Idealnya disimpan di database)
         $nationalHolidays = [
             '2026-01-01', '2026-08-17', '2026-12-25'
@@ -62,7 +62,7 @@ new class extends Component {
 
         // Hitung durasi hari kerja (tidak termasuk minggu & libur nasional)
         $days = $this->getWorkingDays($this->start_date, $this->end_date);
-        
+
         if ($this->type === 'Tahunan' && $days > auth()->user()->sisa_cuti) {
             $this->addError('start_date', 'Durasi cuti melebihi sisa kuota cuti Anda!');
             return;
@@ -78,79 +78,125 @@ new class extends Component {
         ]);
 
         $this->reset(['start_date', 'end_date', 'reason']);
-        $this->dispatch('notify', message: 'Pengajuan cuti berhasil dikirim!');
+        $this->dispatch('notify', message: 'Pengajuan cuti berhasil dikirim.', type: 'success');
     }
 }; ?>
 
-<div class="mt-8 bg-white overflow-hidden shadow-sm sm:rounded-lg">
-    <div class="p-6 text-gray-900 grid grid-cols-1 md:grid-cols-2 gap-8">
-        
-        <!-- Form Pengajuan -->
-        <div>
-            <h2 class="text-xl font-semibold mb-4 text-blue-700">Form Pengajuan Cuti</h2>
-            <div class="mb-4 p-3 bg-blue-50 text-blue-800 rounded-lg border border-blue-100 flex justify-between items-center">
-                <span>Sisa Kuota Cuti Tahunan:</span>
-                <span class="text-2xl font-bold">{{ $sisaCuti }} Hari</span>
+<div class="grid gap-6 lg:grid-cols-2">
+    <section class="card">
+        <div class="card-head">
+            <div>
+                <p class="eyebrow">02 / Cuti</p>
+                <h3 class="mt-1 text-lg font-semibold tracking-tight">Ajukan cuti</h3>
+            </div>
+            <span class="badge bg-white text-ink-soft ring-1 ring-line">Maks. 12 hari / tahun</span>
+        </div>
+
+        <div class="card-body">
+            <div class="rounded-lg bg-ink p-4 text-white">
+                <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">Sisa cuti tahunan</p>
+                <div class="mt-2 flex items-end justify-between gap-4">
+                    <p class="font-mono text-4xl font-semibold leading-none">{{ $sisaCuti }}<span class="ml-1.5 text-sm font-normal text-white/60">hari</span></p>
+                    <p class="pb-1 text-xs text-white/60">dari 12 hari</p>
+                </div>
+                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
+                    <div class="h-full rounded-full bg-white" style="width: {{ max(0, min(100, ($sisaCuti / 12) * 100)) }}%"></div>
+                </div>
             </div>
 
-            <form wire:submit="submit" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Jenis Cuti</label>
-                    <select wire:model.live="type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="Tahunan">Cuti Tahunan (Min. H-7)</option>
-                        <option value="Sakit">Cuti Sakit / Darurat</option>
-                    </select>
-                    @error('type') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                </div>
+            <form wire:submit="submit" class="mt-6 space-y-5">
+                <fieldset>
+                    <legend class="label">Jenis cuti</legend>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" wire:model.live="type" value="Tahunan" class="peer sr-only">
+                            <span class="flex h-full flex-col rounded-lg border border-line bg-white px-3 py-3 transition-colors peer-checked:border-brand peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2">
+                                <span class="text-sm font-semibold text-ink">Tahunan</span>
+                                <span class="mt-0.5 text-xs text-muted">Minimal H-7</span>
+                            </span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" wire:model.live="type" value="Sakit" class="peer sr-only">
+                            <span class="flex h-full flex-col rounded-lg border border-line bg-white px-3 py-3 transition-colors peer-checked:border-brand peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2">
+                                <span class="text-sm font-semibold text-ink">Sakit / darurat</span>
+                                <span class="mt-0.5 text-xs text-muted">Bebas H-7</span>
+                            </span>
+                        </label>
+                    </div>
+                    @error('type') <p class="error">{{ $message }}</p> @enderror
+                </fieldset>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Tanggal Mulai</label>
-                        <input type="date" wire:model="start_date" min="{{ $minDate }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        @error('start_date') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                        <label for="start_date" class="label">Tanggal mulai</label>
+                        <input id="start_date" type="date" wire:model="start_date" min="{{ $minDate }}" class="input">
+                        @error('start_date') <p class="error">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Tanggal Selesai</label>
-                        <input type="date" wire:model="end_date" min="{{ $start_date ?: $minDate }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        @error('end_date') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                        <label for="end_date" class="label">Tanggal selesai</label>
+                        <input id="end_date" type="date" wire:model="end_date" min="{{ $start_date ?: $minDate }}" class="input">
+                        @error('end_date') <p class="error">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Alasan</label>
-                    <textarea wire:model="reason" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea>
-                    @error('reason') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                    <label for="reason" class="label">Alasan</label>
+                    <textarea id="reason" wire:model="reason" rows="3" class="input" placeholder="Jelaskan alasan pengajuan cuti..."></textarea>
+                    <p class="help">Minimal 5 karakter. Alasan akan terlihat oleh HRD.</p>
+                    @error('reason') <p class="error">{{ $message }}</p> @enderror
                 </div>
 
-                <button type="submit" class="w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50">
-                    <span wire:loading.remove wire:target="submit">Kirim Pengajuan</span>
+                <button type="submit" class="btn btn-primary w-full" wire:loading.attr="disabled" wire:target="submit">
+                    <span wire:loading.remove wire:target="submit">Kirim pengajuan</span>
                     <span wire:loading wire:target="submit">Memproses...</span>
                 </button>
             </form>
         </div>
+    </section>
 
-        <!-- Riwayat Cuti -->
-        <div>
-            <h2 class="text-xl font-semibold mb-4 text-gray-700">Riwayat Pengajuan</h2>
-            <div class="space-y-3 max-h-[400px] overflow-y-auto">
-                @forelse($myLeaves as $leave)
-                    <div class="p-4 border rounded-lg {{ $leave->status === 'Pending' ? 'bg-yellow-50 border-yellow-200' : ($leave->status === 'Approved' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200') }}">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <span class="font-bold text-gray-800">{{ $leave->type }}</span>
-                                <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($leave->start_date)->format('d M') }} - {{ \Carbon\Carbon::parse($leave->end_date)->format('d M Y') }}</p>
-                            </div>
-                            <span class="px-2 py-1 text-xs rounded-full {{ $leave->status === 'Pending' ? 'bg-yellow-200 text-yellow-800' : ($leave->status === 'Approved' ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800') }}">
-                                {{ $leave->status }}
-                            </span>
-                        </div>
-                        <p class="text-sm text-gray-600 mt-2 line-clamp-2">"{{ $leave->reason }}"</p>
-                    </div>
-                @empty
-                    <p class="text-gray-500 text-sm">Belum ada riwayat cuti.</p>
-                @endforelse
+    <section class="card self-start">
+        <div class="card-head">
+            <div>
+                <p class="eyebrow">Riwayat</p>
+                <h3 class="mt-1 text-lg font-semibold tracking-tight">Pengajuan Anda</h3>
             </div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{{ $myLeaves->count() }} entri</span>
         </div>
 
-    </div>
+        <div class="max-h-[32rem] divide-y divide-line overflow-y-auto">
+            @forelse($myLeaves as $leave)
+                @php
+                    $tone = match ($leave->status) {
+                        'Pending' => 'bg-amber-100 text-amber-800',
+                        'Approved' => 'bg-emerald-100 text-emerald-800',
+                        default => 'bg-red-100 text-red-800',
+                    };
+                @endphp
+                <div class="px-5 py-4 sm:px-6">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-semibold text-ink">{{ $leave->type }}</p>
+                            <p class="mt-0.5 font-mono text-xs text-muted">
+                                {{ \Carbon\Carbon::parse($leave->start_date)->format('d M') }}
+                                &ndash;
+                                {{ \Carbon\Carbon::parse($leave->end_date)->format('d M Y') }}
+                            </p>
+                        </div>
+                        <span class="badge {{ $tone }}">{{ $leave->status }}</span>
+                    </div>
+                    <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-soft">"{{ $leave->reason }}"</p>
+                </div>
+            @empty
+                <div class="px-5 py-12 text-center sm:px-6">
+                    <span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-paper text-muted ring-1 ring-line">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                        </svg>
+                    </span>
+                    <p class="mt-3 text-sm font-medium text-ink">Belum ada pengajuan</p>
+                    <p class="mt-1 text-sm text-muted">Riwayat cuti Anda akan muncul di sini.</p>
+                </div>
+            @endforelse
+        </div>
+    </section>
 </div>

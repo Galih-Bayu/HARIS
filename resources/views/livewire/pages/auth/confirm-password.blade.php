@@ -33,29 +33,21 @@ $confirmPassword = function () {
 ?>
 
 <div>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+    <p class="eyebrow">Keamanan</p>
+    <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">Konfirmasi password</h1>
+    <p class="mt-1 text-sm leading-relaxed text-muted">
+        Area ini dilindungi. Masukkan password Anda sebelum melanjutkan.
+    </p>
 
-    <form wire:submit="confirmPassword">
-        <!-- Password -->
+    <form wire:submit="confirmPassword" class="mt-6 space-y-4">
         <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input wire:model="password"
-                          id="password"
-                          class="block mt-1 w-full"
-                          type="password"
-                          name="password"
-                          required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <label for="password" class="label">Password</label>
+            <input wire:model="password" id="password" class="input" type="password" name="password" required autocomplete="current-password">
+            @error('password') <p class="error">{{ $message }}</p> @enderror
         </div>
 
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn btn-primary mt-1 w-full">
+            Konfirmasi
+        </button>
     </form>
 </div>

@@ -14,26 +14,30 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Buat Roles
-        $hrdRole = Role::create(['name' => 'HRD']);
-        $karyawanRole = Role::create(['name' => 'Karyawan']);
+        // 1. Buat Roles (firstOrCreate agar seeder aman dijalankan ulang saat deploy)
+        $hrdRole = Role::firstOrCreate(['name' => 'HRD', 'guard_name' => 'web']);
+        $karyawanRole = Role::firstOrCreate(['name' => 'Karyawan', 'guard_name' => 'web']);
 
         // 2. Buat User HRD
-        $hrd = User::create([
-            'name' => 'Pak HRD',
-            'email' => 'hrd@hris.com',
-            'password' => Hash::make('password'),
-            'sisa_cuti' => 12,
-        ]);
+        $hrd = User::firstOrCreate(
+            ['email' => 'hrd@hris.com'],
+            [
+                'name' => 'Pak HRD',
+                'password' => Hash::make('password'),
+                'sisa_cuti' => 12,
+            ]
+        );
         $hrd->assignRole($hrdRole);
 
         // 3. Buat User Karyawan
-        $karyawan = User::create([
-            'name' => 'Budi Karyawan',
-            'email' => 'karyawan@hris.com',
-            'password' => Hash::make('password'),
-            'sisa_cuti' => 12,
-        ]);
+        $karyawan = User::firstOrCreate(
+            ['email' => 'karyawan@hris.com'],
+            [
+                'name' => 'Budi Karyawan',
+                'password' => Hash::make('password'),
+                'sisa_cuti' => 12,
+            ]
+        );
         $karyawan->assignRole($karyawanRole);
     }
 }

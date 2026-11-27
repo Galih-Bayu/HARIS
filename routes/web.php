@@ -14,6 +14,6 @@ Route::view('profile', 'profile')
 
 Route::get('/export/attendance', function () {
     return Maatwebsite\Excel\Facades\Excel::download(new App\Exports\AttendanceExport, 'Laporan_Absensi_HRIS.xlsx');
-})->middleware(['auth'])->name('export.attendance');
+})->middleware(['auth', 'role:HRD'])->name('export.attendance');
 
 require __DIR__.'/auth.php';

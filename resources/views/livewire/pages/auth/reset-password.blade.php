@@ -62,36 +62,32 @@ $resetPassword = function () {
 ?>
 
 <div>
-    <form wire:submit="resetPassword">
-        <!-- Email Address -->
+    <p class="eyebrow">Akun</p>
+    <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">Atur ulang password</h1>
+    <p class="mt-1 text-sm leading-relaxed text-muted">Buat password baru untuk akun Anda.</p>
+
+    <form wire:submit="resetPassword" class="mt-6 space-y-4">
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label for="email" class="label">Email</label>
+            <input wire:model="email" id="email" class="input" type="email" name="email" required autofocus autocomplete="username">
+            @error('email') <p class="error">{{ $message }}</p> @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input wire:model="password" id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <label for="password" class="label">Password baru</label>
+            <input wire:model="password" id="password" class="input" type="password" name="password" required autocomplete="new-password">
+            @error('password') <p class="error">{{ $message }}</p> @enderror
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input wire:model="password_confirmation" id="password_confirmation" class="block mt-1 w-full"
-                          type="password"
-                          name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div>
+            <label for="password_confirmation" class="label">Konfirmasi password</label>
+            <input wire:model="password_confirmation" id="password_confirmation" class="input" type="password" name="password_confirmation" required autocomplete="new-password">
+            @error('password_confirmation') <p class="error">{{ $message }}</p> @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn btn-primary mt-1 w-full" wire:loading.attr="disabled" wire:target="resetPassword">
+            <span wire:loading.remove wire:target="resetPassword">Simpan password baru</span>
+            <span wire:loading wire:target="resetPassword">Menyimpan...</span>
+        </button>
     </form>
 </div>

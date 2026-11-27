@@ -1,3 +1,104 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    html {
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-paper font-sans text-ink;
+    }
+
+    ::selection {
+        @apply bg-brand/15 text-ink;
+    }
+}
+
+@layer components {
+    .eyebrow {
+        @apply font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted;
+    }
+
+    .card {
+        @apply rounded-xl border border-line bg-white shadow-card;
+    }
+
+    .card-head {
+        @apply flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6;
+    }
+
+    .card-body {
+        @apply px-5 py-5 sm:px-6;
+    }
+
+    .btn {
+        @apply inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply bg-brand text-white hover:bg-brand-ink;
+    }
+
+    .btn-dark {
+        @apply bg-ink text-white hover:bg-ink-soft;
+    }
+
+    .btn-outline {
+        @apply border border-line bg-white text-ink hover:bg-paper;
+    }
+
+    .btn-danger {
+        @apply bg-red-600 text-white hover:bg-red-700;
+    }
+
+    .btn-ghost {
+        @apply text-muted hover:bg-white hover:text-ink;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-ink;
+    }
+
+    .input {
+        @apply block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink shadow-none placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20;
+    }
+
+    .help {
+        @apply mt-1.5 text-xs text-muted;
+    }
+
+    .error {
+        @apply mt-1.5 text-xs font-medium text-red-600;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none;
+    }
+
+    .table-th {
+        @apply px-5 py-3 text-left font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted;
+    }
+
+    .table-td {
+        @apply px-5 py-3.5 text-sm text-ink-soft;
+    }
+
+    .table-row {
+        @apply transition-colors hover:bg-paper/60;
+    }
+
+    .icon {
+        @apply h-5 w-5 shrink-0;
+    }
+
+    .icon-sm {
+        @apply h-4 w-4 shrink-0;
+    }
+}

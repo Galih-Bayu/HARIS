@@ -37,29 +37,30 @@ $sendPasswordResetLink = function () {
 ?>
 
 <div>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+    <p class="eyebrow">Akun</p>
+    <h1 class="mt-1 text-2xl font-semibold tracking-tight text-ink">Lupa password?</h1>
+    <p class="mt-1 text-sm leading-relaxed text-muted">
+        Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat password baru.
+    </p>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="mt-5" :status="session('status')" />
 
-    <form wire:submit="sendPasswordResetLink">
-        <!-- Email Address -->
+    <form wire:submit="sendPasswordResetLink" class="mt-6 space-y-4">
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label for="email" class="label">Email</label>
+            <input wire:model="email" id="email" class="input" type="email" name="email" required autofocus autocomplete="username" placeholder="nama@perusahaan.com">
+            @error('email') <p class="error">{{ $message }}</p> @enderror
         </div>
 
-        <div class="flex items-center justify-between mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}" wire:navigate>
-                &larr; {{ __('Kembali') }}
+        <div class="flex items-center justify-between gap-3 pt-1">
+            <a href="{{ route('login') }}" wire:navigate class="text-sm font-medium text-muted hover:text-ink hover:underline">
+                &larr; Kembali
             </a>
 
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
+            <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="sendPasswordResetLink">
+                <span wire:loading.remove wire:target="sendPasswordResetLink">Kirim tautan</span>
+                <span wire:loading wire:target="sendPasswordResetLink">Mengirim...</span>
+            </button>
         </div>
     </form>
 </div>

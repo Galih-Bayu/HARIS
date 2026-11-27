@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'required' => 'Kolom :attribute wajib diisi.',
+    'string' => 'Kolom :attribute harus berupa teks.',
+    'email' => 'Kolom :attribute harus berupa alamat email yang valid.',
+    'lowercase' => 'Kolom :attribute harus menggunakan huruf kecil.',
+    'integer' => 'Kolom :attribute harus berupa angka bulat.',
+    'numeric' => 'Kolom :attribute harus berupa angka.',
+    'boolean' => 'Kolom :attribute harus bernilai ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Password yang Anda masukkan salah.',
+    'date' => 'Kolom :attribute bukan tanggal yang valid.',
+    'after_or_equal' => 'Kolom :attribute harus berisi tanggal setelah atau sama dengan :date.',
+    'before_or_equal' => 'Kolom :attribute harus berisi tanggal sebelum atau sama dengan :date.',
+    'in' => 'Nilai kolom :attribute tidak valid.',
+    'unique' => ':attribute sudah digunakan.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'min' => [
+        'string' => 'Kolom :attribute minimal :min karakter.',
+        'numeric' => 'Kolom :attribute minimal :min.',
+        'array' => 'Kolom :attribute minimal berisi :min item.',
+    ],
+    'max' => [
+        'string' => 'Kolom :attribute maksimal :max karakter.',
+        'numeric' => 'Kolom :attribute maksimal :max.',
+        'array' => 'Kolom :attribute maksimal berisi :max item.',
+    ],
+    'image' => 'Kolom :attribute harus berupa gambar.',
+    'mimes' => 'Kolom :attribute harus berupa file bertipe: :values.',
+    'file' => 'Kolom :attribute harus berupa file.',
+    'uploaded' => 'Kolom :attribute gagal diunggah.',
+
+    'attributes' => [
+        'name' => 'nama',
+        'email' => 'email',
+        'password' => 'password',
+        'password_confirmation' => 'konfirmasi password',
+        'current_password' => 'password saat ini',
+        'type' => 'jenis cuti',
+        'start_date' => 'tanggal mulai',
+        'end_date' => 'tanggal selesai',
+        'reason' => 'alasan',
+    ],
+];
